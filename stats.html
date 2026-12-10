@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Visit rotator</title>
+<style>
+  body { margin: 0; padding: 24px 16px; font-family: system-ui, -apple-system, sans-serif;
+         background: #f6f6f6; color: #222; }
+  .kartu { max-width: 420px; margin: 0 auto; background: #fff; border-radius: 16px;
+           padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.kecil { font-size: 13px; color: #777; margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 12px 4px; border-bottom: 1px solid #eee; font-size: 16px; }
+  td.angka { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  tr.total td { border-bottom: 0; border-top: 2px solid #222; }
+  button { margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 999px;
+           background: #ee4d2d; color: #fff; font-weight: 700; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="kartu">
+  <h1>Visit dari rotator</h1>
+  <p class="kecil">Dihitung sejak penghitung dipasang (10 Des 2026). <span id="waktu"></span></p>
+  <table id="tabel"></table>
+  <button onclick="muat()">Refresh</button>
+</div>
+<script>
+  var NAMESPACE = "gilangsukarno-link-rotator";
+  var DAFTAR = [
+    { nama: "arie",      label: "Arie" },
+    { nama: "annisha",   label: "Annisha" },
+    { nama: "bayu",      label: "Bayu" },
+    { nama: "tanpa-ref", label: "Tanpa ref" },
+    { nama: "lainnya",   label: "Lainnya" },
+  ];
+
+  function ambil(nama) {
+    return fetch("https://abacus.jasoncameron.dev/get/" + NAMESPACE + "/" + nama, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+      .then(function (d) { return d.value || 0; })
+      .catch(function () { return null; });
+  }
+
+  function muat() {
+    var tabel = document.getElementById("tabel");
+    tabel.innerHTML = "<tr><td>Memuat…</td></tr>";
+    Promise.all(DAFTAR.map(function (d) { return ambil(d.nama); })).then(function (nilai) {
+      var html = "", total = 0, gagal = false;
+      DAFTAR.forEach(function (d, i) {
+        if (nilai[i] === null) gagal = true;
+        if (d.nama === "lainnya" && !nilai[i]) return;
+        total += nilai[i] || 0;
+        html += "<tr><td>" + d.label + "</td><td class='angka'>" +
+                (nilai[i] === null ? "?" : nilai[i]) + "</td></tr>";
+      });
+      html += "<tr class='total'><td>Total</td><td class='angka'>" + total + "</td></tr>";
+      tabel.innerHTML = html;
+      document.getElementById("waktu").textContent = gagal
+        ? "Sebagian angka gagal dimuat, coba refresh."
+        : "Diperbarui " + new Date().toLocaleTimeString("id-ID") + ".";
+    });
+  }
+  muat();
+</script>
+</body>
+</html>

@@ -9,11 +9,12 @@
   // ===== ATUR DI SINI =====
   // url   : link tujuan (contoh: https://contoh.com/halaman)
   // bobot : pembagian (1,1,1,1 = rata; 2,1,1 = 50/25/25)
+  // nama  : nama di penghitung visit (huruf kecil, tanpa spasi; lihat stats.html)
   var TUJUAN = [
-    { url: "https://akademiafiliasi.orderhero.id/page/shopee?ref=ARIE2026422C", bobot: 1 },
-    { url: "https://akademiafiliasi.orderhero.id/page/shopee?ref=ANNI20261293", bobot: 1 },
-    { url: "https://akademiafiliasi.orderhero.id/page/shopee?ref=BAYU20263C6A", bobot: 1 },
-    { url: "https://akademiafiliasi.orderhero.id/page/shopee",                  bobot: 1 },
+    { url: "https://akademiafiliasi.orderhero.id/page/shopee?ref=ARIE2026422C", bobot: 1, nama: "arie" },
+    { url: "https://akademiafiliasi.orderhero.id/page/shopee?ref=ANNI20261293", bobot: 1, nama: "annisha" },
+    { url: "https://akademiafiliasi.orderhero.id/page/shopee?ref=BAYU20263C6A", bobot: 1, nama: "bayu" },
+    { url: "https://akademiafiliasi.orderhero.id/page/shopee",                  bobot: 1, nama: "tanpa-ref" },
   ];
   // true  = orang yang buka lagi dikirim ke tujuan yang sama
   // false = pertama kali diacak, dibuka lagi dari HP yang sama lanjut ke nomor berikutnya
@@ -59,8 +60,28 @@
     return TUJUAN[idx].url;
   }
 
+  // Penghitung visit gratis (abacus.jasoncameron.dev), tanpa daftar.
+  // Dikirim di belakang layar, rotator tidak menunggu balasannya.
+  var PENGHITUNG = "https://abacus.jasoncameron.dev/hit/gilangsukarno-link-rotator/";
+
+  function catat(url) {
+    var nama = "lainnya";
+    for (var i = 0; i < TUJUAN.length; i++) {
+      if (TUJUAN[i].url === url && TUJUAN[i].nama) { nama = TUJUAN[i].nama; break; }
+    }
+    var alamat = PENGHITUNG + encodeURIComponent(nama);
+    try {
+      fetch(alamat, { keepalive: true, mode: "no-cors" });
+    } catch (e) {
+      try { new Image().src = alamat; } catch (e2) {}
+    }
+  }
+
   var TARGET = pilih();
-  if (TARGET) location.replace(TARGET);
+  if (TARGET) {
+    catat(TARGET);
+    location.replace(TARGET);
+  }
 </script>
 <style>
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
