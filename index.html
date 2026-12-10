@@ -15,7 +15,7 @@
     { url: "https://wa.me/6281383400026?text=Halo%20kak%2C%20mau%20tanya", bobot: 1 },
   ];
   // true  = orang yang buka lagi dikirim ke tujuan yang sama
-  // false = diacak lagi tiap buka
+  // false = pertama kali diacak, dibuka lagi dari HP yang sama lanjut ke nomor berikutnya
   var TETAP_SAMA = false;
   // =========================
 
@@ -31,16 +31,31 @@
         }
       } catch (e) {}
     }
+    // Dibuka lagi dari HP yang sama: lanjut ke nomor berikutnya (1 -> 2 -> 3 -> 1)
+    if (!TETAP_SAMA) {
+      try {
+        var terakhir = parseInt(localStorage.getItem(KUNCI + ":urutan"), 10);
+        if (terakhir >= 0 && terakhir < TUJUAN.length) {
+          var lanjut = (terakhir + 1) % TUJUAN.length;
+          localStorage.setItem(KUNCI + ":urutan", String(lanjut));
+          return TUJUAN[lanjut].url;
+        }
+      } catch (e) {}
+    }
+    // Pertama kali dibuka: acak sesuai bobot
     var total = 0;
     for (var j = 0; j < TUJUAN.length; j++) total += TUJUAN[j].bobot || 1;
     var r = Math.random() * total;
-    var hasil = TUJUAN[TUJUAN.length - 1].url;
+    var idx = TUJUAN.length - 1;
     for (var k = 0; k < TUJUAN.length; k++) {
       r -= TUJUAN[k].bobot || 1;
-      if (r < 0) { hasil = TUJUAN[k].url; break; }
+      if (r < 0) { idx = k; break; }
     }
-    if (TETAP_SAMA) { try { localStorage.setItem(KUNCI, hasil); } catch (e) {} }
-    return hasil;
+    try {
+      if (TETAP_SAMA) localStorage.setItem(KUNCI, TUJUAN[idx].url);
+      else localStorage.setItem(KUNCI + ":urutan", String(idx));
+    } catch (e) {}
+    return TUJUAN[idx].url;
   }
 
   var TARGET = pilih();
