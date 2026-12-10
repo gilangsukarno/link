@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mengalihkan…</title>
+<script>
+  // ===== ATUR DI SINI =====
+  // url   : link tujuan (untuk WA: https://wa.me/628xxxx?text=Halo%20kak)
+  // bobot : pembagian (1,1,1 = rata; 2,1,1 = 50/25/25)
+  var TUJUAN = [
+    // { url: "https://contoh.com/satu", bobot: 1 },
+    // { url: "https://contoh.com/dua",  bobot: 1 },
+    // { url: "https://contoh.com/tiga", bobot: 1 },
+  ];
+  // true  = orang yang buka lagi dikirim ke tujuan yang sama
+  // false = diacak lagi tiap buka
+  var TETAP_SAMA = true;
+  // =========================
+
+  var KUNCI = "rotator:" + location.pathname;
+
+  function pilih() {
+    if (!TUJUAN.length) return null;
+    if (TETAP_SAMA) {
+      try {
+        var lama = localStorage.getItem(KUNCI);
+        for (var i = 0; i < TUJUAN.length; i++) {
+          if (TUJUAN[i].url === lama) return lama;
+        }
+      } catch (e) {}
+    }
+    var total = 0;
+    for (var j = 0; j < TUJUAN.length; j++) total += TUJUAN[j].bobot || 1;
+    var r = Math.random() * total;
+    var hasil = TUJUAN[TUJUAN.length - 1].url;
+    for (var k = 0; k < TUJUAN.length; k++) {
+      r -= TUJUAN[k].bobot || 1;
+      if (r < 0) { hasil = TUJUAN[k].url; break; }
+    }
+    if (TETAP_SAMA) { try { localStorage.setItem(KUNCI, hasil); } catch (e) {} }
+    return hasil;
+  }
+
+  var TARGET = pilih();
+  if (TARGET) location.replace(TARGET);
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #222; text-align: center; }
+  #cadangan { display: none; padding: 24px; }
+  a.tombol { display: inline-block; margin-top: 12px; padding: 14px 28px; border-radius: 999px;
+             background: #25d366; color: #fff; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<div id="cadangan">
+  <p id="pesan">Kalau halaman tidak terbuka otomatis:</p>
+  <a class="tombol" id="tombol" href="#">Klik di sini</a>
+</div>
+<script>
+  setTimeout(function () {
+    var box = document.getElementById("cadangan");
+    if (TARGET) {
+      document.getElementById("tombol").href = TARGET;
+    } else {
+      document.getElementById("pesan").textContent = "Link belum diisi.";
+      document.getElementById("tombol").style.display = "none";
+    }
+    box.style.display = "block";
+  }, TARGET ? 1500 : 0);
+</script>
+</body>
+</html>
